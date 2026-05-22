@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R.B Bookstore | Magic Pages</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --primary: #ff6f61;
+            --secondary: #4ecdc4;
+            --accent: #ffe66d;
+            --dark: #2d3436;
+            --bg: #f0f9ff;
+        }
+
+        * { box-sizing: border-box; }
+        body { font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif; margin: 0; background: var(--bg); color: var(--dark); scroll-behavior: smooth; }
+
+        /* Navigation Bar */
+        nav {
+            background: var(--primary);
+            padding: 10px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .logo-container:hover { transform: scale(1.05); }
+
+        .logo-img {
+            height: 60px;
+            width: auto;
+            border-radius: 50%;
+            background-color: white;
+            padding: 2px;
+            margin-right: 10px;
+        }
+
+        .logo-text { font-size: 1.4rem; font-weight: bold; }
+        .nav-links span { margin-left: 20px; cursor: pointer; font-weight: bold; padding: 8px 12px; border-radius: 8px; transition: 0.3s; }
+        .nav-links span:hover { background: rgba(255,255,255,0.2); }
+
+        /* Application Views */
+        .view { display: none; padding: 60px 5%; min-height: 80vh; }
+        .active { display: block; animation: slideUp 0.4s ease-out; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* About Section */
+        .about-content { text-align: center; max-width: 900px; margin: 0 auto; }
+        .about-hero-logo { 
+            width: 200px; 
+            height: 200px; /* Ensure height matches width for a perfect circle */
+            border-radius: 50%; /* Makes the image a circle */
+            object-fit: cover; /* Prevents stretching or distortion */
+            margin-bottom: 20px; 
+            animation: float 4s ease-in-out infinite; 
+        }
+        .about-hero-logo { width: 200px; height: auto; margin-bottom: 20px; animation: float 4s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        .about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 40px; }
+        .about-card { background: white; padding: 25px; border-radius: 20px; border-left: 10px solid var(--primary); transition: 0.3s; cursor: help; text-align: left; }
+        .about-card:hover { transform: scale(1.03); background: #fffdf0; }
+
+        /* Search Layout */
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto 15px auto;
+            position: relative;
+        }
+        .search-bar {
+            width: 100%;
+            padding: 15px 25px;
+            border: 3px solid var(--secondary);
+            border-radius: 50px;
+            font-size: 1.1rem;
+            outline: none;
+            transition: 0.3s;
+            text-align: center;
+        }
+        .search-bar:focus {
+            box-shadow: 0 0 15px rgba(78, 205, 196, 0.5);
+            border-color: var(--primary);
+        }
+        .search-badge-info {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        /* Grid for Books */
+        .genre-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; margin-top: 10px; }
+        .book-card { background: white; padding: 20px; border-radius: 20px; text-align: center; box-shadow: 0 8px 15px rgba(0,0,0,0.05); border-top: 8px solid var(--secondary); transition: 0.3s; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+        .book-card:hover { transform: translateY(-5px); }
+        .book-img { width: 100%; height: 260px; object-fit: cover; border-radius: 10px; margin-bottom: 15px; }
+        .price-tag { font-weight: bold; color: var(--primary); font-size: 1.2rem; display: block; margin: 5px 0; }
+        .search-tag-indicator { position: absolute; top: 10px; right: 10px; background: rgba(45, 52, 54, 0.85); color: white; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; }
+        
+        .btn { background: var(--primary); color: white; border: none; padding: 12px 25px; border-radius: 50px; cursor: pointer; font-weight: bold; transition: 0.3s; width: 100%; margin-top: 10px; }
+        .btn:hover { opacity: 0.8; transform: scale(1.02); }
+
+        /* Owners System */
+        .owners-container { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; margin-bottom: 50px; }
+        .owner-profile { text-align: center; background: white; padding: 20px; border-radius: 24px; width: 220px; border: 3px solid var(--secondary); box-shadow: 0 10px 20px rgba(0,0,0,0.1); transition: 0.3s; cursor: pointer; }
+        .owner-profile:hover { transform: translateY(-5px); }
+        .owner-img-wrapper { width: 140px; height: 140px; margin: 0 auto 10px auto; border-radius: 50%; overflow: hidden; border: 3px solid var(--primary); }
+        .owner-profile img { width: 100%; height: 100%; object-fit: cover; }
+        .contact-form { max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        input, textarea, select { width: 100%; padding: 12px; margin: 10px 0; border: 2px solid #eee; border-radius: 10px; font-family: inherit; font-size: 0.95rem; }
+
+        /* Suggestion Dedicated Area Style */
+        .suggestion-container-box { max-width: 650px; margin: 0 auto; background: white; padding: 40px; border-radius: 24px; border: 4px dashed var(--secondary); box-shadow: 0 12px 24px rgba(0,0,0,0.05); }
+        .suggestion-type-select { background: #fdfdfd; border: 2px solid #ddd; cursor: pointer; }
+
+        /* Cart & Purchase Layout */
+        .cart-layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 30px; align-items: start; }
+        @media (max-width: 900px) { .cart-layout { grid-template-columns: 1fr; } }
+        .cart-items-list, .checkout-summary-box, .purchase-history-box { background: white; padding: 25px; border-radius: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        .cart-item { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #eee; padding: 15px 0; }
+        .cart-item:last-child { border: none; }
+        .cart-item-details { flex-grow: 1; margin-left: 15px; }
+        .cart-item-img { width: 60px; height: 80px; object-fit: cover; border-radius: 6px; }
+        .qty-controls { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+        .qty-btn { background: #eee; border: none; padding: 4px 10px; font-weight: bold; border-radius: 4px; cursor: pointer; }
+        .remove-item-btn { color: #ff6f61; background: none; border: none; cursor: pointer; font-size: 0.9rem; font-weight: bold; }
+        .checkout-summary-box { border-top: 8px solid var(--primary); }
+        .purchase-history-box { border-top: 8px solid var(--secondary); grid-column: 1 / -1; }
+        .summary-row { display: flex; justify-content: space-between; font-weight: bold; font-size: 1.2rem; border-top: 2px dashed #eee; padding-top: 15px; margin-top: 15px; }
+
+        /* Purchase History Specifics */
+        .purchased-group { background: #f9fbfd; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 15px; margin-bottom: 15px; }
+        .purchased-meta { font-size: 0.85rem; color: #64748b; margin-bottom: 10px; padding-bottom: 5px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; }
+        .purchased-item-line { display: flex; justify-content: space-between; font-size: 0.95rem; margin-bottom: 5px; color: #334155; }
+
+        footer { text-align: center; padding: 40px; color: #777; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo-container" onclick="showView('home')">
+            <img src="logo.jpg" alt="R.B Bookstore Logo" class="logo-img">
+            <span class="logo-text">R.B BOOKSTORE</span>
+        </div>
+        <div class="nav-links">
+            <span onclick="showView('home')">Home</span>
+            <span onclick="showView('genres')">Genres</span>
+            <span onclick="showView('about')">About</span>
+            <span onclick="showView('suggestions')">💡 Suggestions</span>
+            <span onclick="showView('contact')">Contact</span>
+            <span onclick="showView('cart')" style="background: var(--accent); color: var(--dark);">🛒 Cart (<span id="cart-counter">0</span>)</span>
+        </div>
+    </nav>
+
+    <main id="home" class="view active">
+        <section style="text-align:center; padding: 100px 20px; background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1200&q=80'); border-radius:30px; color:white;">
+            <h1>The Adventure Awaits!</h1>
+            <p>Bringing inclusivity and quality books to your doorstep.</p>
+            <button class="btn" style="width: auto;" onclick="showView('genres')">Start Your Journey</button>
+        </section>
+    </main>
+
+    <div id="genres" class="view">
+        <h1 style="text-align:center;">✨ Book Portals</h1>
+        
+        <div class="search-container">
+            <input type="text" id="bookSearch" class="search-bar" placeholder="🔍 Type anything... (Title, Author, Year, Summary keyword)" oninput="handleSearch()">
+        </div>
+        <div id="searchBadge" class="search-badge-info">Showing books by filter category</div>
+
+        <div style="text-align:center; margin-bottom: 30px;">
+            <button id="btn-cat-Educational" class="btn" style="width:auto; margin:5px;" onclick="switchCategory('Educational')">🧠 Educational Reference</button>
+            <button id="btn-cat-Novels" class="btn" style="width:auto; margin:5px;" onclick="switchCategory('Novels')">📖 Iconic Novels</button>
+            <button id="btn-cat-Story Books" class="btn" style="width:auto; margin:5px;" onclick="switchCategory('Story Books')">🎨 Children's Stories</button>
+            <button id="btn-cat-Entertainment Books" class="btn" style="width:auto; margin:5px;" onclick="switchCategory('Entertainment Books')">🎬 Entertainment Books</button>
+            <button id="btn-cat-Gender Studies" class="btn" style="width:auto; margin:5px; background: #e84393;" onclick="switchCategory('Gender Studies')">⚧️ Gender & Diversity</button>
+        </div>
+        <div id="book-display" class="genre-container"></div>
+    </div>
+
+    <div id="about" class="view">
+        <div class="about-content">
+            <img src="logo.jpg" alt="R.B Bookstore Logo" class="about-hero-logo">
+            <h1 style="color: var(--primary);">About R.B Bookstore</h1>
+            <p>We founded R.B Bookstore to make shopping and reading more accessible. Our mission is to spread knowledge and inclusivity through a diverse range of stories.</p>
+            <div class="about-grid">
+                <div class="about-card" onclick="Swal.fire('Accessibility', 'Physical bookstores are disappearing, so we ensure you have access to quality books even at home.', 'info')">
+                    <h3>🏠 Books Anywhere</h3>
+                    <p>We make reading accessible even where physical bookstores aren't available.</p>
+                </div>
+                <div class="about-card" onclick="Swal.fire('Range', 'From story books to novels and entertainment, we have it all.', 'success')">
+                    <h3>📚 Mixed Range</h3>
+                    <p>Enjoy a wide variety of educational, novels, and entertainment genres.</p>
+                </div>
+                <div class="about-card" onclick="Swal.fire('Custom Experience', 'Customize the genres you browse to match your interests.', 'warning')">
+                    <h3>🛠️ Customized Browsing</h3>
+                    <p>Browse various catalogs and find exactly what interests you.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="suggestions" class="view">
+        <div class="suggestion-container-box">
+            <h1 style="text-align: center; color: var(--primary); margin-top: 0;">💡 Book Suggestion Corner</h1>
+            <p style="text-align: center; color: #555; margin-bottom: 25px;">
+                Is there a specific book title or a completely new genre category you want to see inside our magic portals? Let us know!
+            </p>
+            
+            <label style="font-weight: bold; font-size: 0.95rem;">Select Suggestion Category:</label>
+            <select id="sugType" class="suggestion-type-select">
+                <option value="Book Recommendation">📖 Recommend a Specific Book Title</option>
+                <option value="New Genre Request">⚧️ Suggest a New Genre Category</option>
+                <option value="Website Feedback">🛠️ Website Feedback / Feature Requests</option>
+            </select>
+            
+            <label style="font-weight: bold; font-size: 0.95rem;">Subject / Title:</label>
+            <input type="text" id="sugTitle" placeholder="e.g., El Filibusterismo Comic Version or Comic Strip Layouts">
+            
+            <label style="font-weight: bold; font-size: 0.95rem;">Detailed Explanations:</label>
+            <textarea id="sugDetails" rows="5" placeholder="Share why you'd love to see this suggestion inside the catalog..."></textarea>
+            
+            <button class="btn" style="background: var(--secondary); font-size: 1.05rem; padding: 14px;" onclick="sendSuggestion()">Submit Suggestion To Portal ✨</button>
+        </div>
+    </div>
+
+    <div id="contact" class="view">
+        <h1 style="text-align: center;">Meet the Team</h1>
+        <div class="owners-container">
+            <div class="owner-profile" onclick="Swal.fire('Reina', 'Hi! I love helping readers find their next mystery!', 'question')">
+                <div class="owner-img-wrapper">
+                    <img src="received_995563503159709.jpg" alt="Reina Joyce Tambong">
+                </div>
+                <h4>Reina Joyce Tambong</h4>
+                <p>Co-Owner</p>
+            </div>
+            <div class="owner-profile" onclick="Swal.fire('Blessel', 'Hello! Let\'s build a more inclusive world together.', 'question')">
+                <div class="owner-img-wrapper">
+                    <img src="Bless.jpg" alt="Blessel Mae Mondoy">
+                </div>
+                <h4>Blessel Mae Mondoy</h4>
+                <p>Co-Owner</p>
+            </div>
+        </div>
+        <div class="contact-form">
+            <h3 style="text-align: center;">Send a Short Message</h3>
+            <input type="text" maxlength="50" id="custName" placeholder="Your Name">
+            <textarea id="custMsg" maxlength="500" rows="4" placeholder="What's on your mind?"></textarea>
+            <button class="btn" onclick="sendMessage()">Send to Reina & Blessel</button>
+        </div>
+    </div>
+
+    <div id="cart" class="view">
+        <h1 style="text-align:center; color: var(--dark);">🛒 Your Magic Bag</h1>
+        <div class="cart-layout">
+            
+            <div class="cart-items-list">
+                <h3>Items Added</h3>
+                <div id="cart-items-container"></div>
+            </div>
+
+            <div class="checkout-summary-box">
+                <h3>Delivery Details</h3>
+                <div id="shipping-form">
+                    <input type="text" id="shipName" placeholder="Full Name" required>
+                    <input type="tel" id="shipPhone" placeholder="Mobile Number" required>
+                    <textarea id="shipAddress" rows="3" placeholder="Complete Shipping Address" required></textarea>
+                    <select id="shipPayment">
+                        <option value="Cash on Delivery (COD)">Cash on Delivery (COD)</option>
+                        <option value="GCash Transfer">GCash Transfer</option>
+                        <option value="Maya Wallet">Maya Wallet</option>
+                    </select>
+                </div>
+                
+                <div class="summary-row">
+                    <span>Grand Total:</span>
+                    <span id="cart-total-price">₱0.00</span>
+                </div>
+                <button class="btn" style="background: var(--secondary); color: white; font-size:1.1rem;" onclick="processCheckout()">Place Order Now 🚀</button>
+            </div>
+
+            <div class="purchase-history-box">
+                <h3>📋 Purchased Bar (Your Order History)</h3>
+                <div id="purchase-history-container">
+                    <p style="color:#888; text-align:center; padding: 10px;">No purchases recorded in this session yet.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <footer>&copy; 2026 R.B Bookstore Interactive.</footer>
+
+    <script>
+        const inventory = {
+            'Educational': [
+                { id: "edu1", title: "History of the Filipino People", author: "Teodoro Agoncillo", price: 545, img: "https://images.unsplash.com/photo-1544383835-bda2bc66a55d?w=400", date: "1960", summary: "A seminal textbook charting the socio-political development of the Philippine archipelago written from an authentic Filipino viewpoint." },
+                { id: "edu2", title: "Anarchy of Families", author: "Alfred McCoy", price: 495, img: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=400", date: "1994", summary: "An classic analytical study exploring classic family elite dynamics and state power formations within contemporary Philippine history." },
+                { id: "edu3", title: "Philippine Society and Revolution", author: "Amado Guerrero", price: 350, img: "https://images.unsplash.com/photo-1513001900722-370f803f498d?w=400", date: "1970", summary: "An analytical critique detailing the historical economic frameworks and social structures within local history." },
+                { id: "edu4", title: "The Filipinos' Fight for Freedom", author: "Austin Craig", price: 290, img: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400", date: "1916", summary: "An insightful historical catalog of movements detailing the long arc of civil liberties and autonomy initiatives." },
+                { id: "edu5", title: "Barangay: 16th-Century Culture", author: "William Henry Scott", price: 620, img: "https://images.unsplash.com/photo-1551244072-5d12893278ab?w=400", date: "1994", summary: "A highly detailed ethnographic reconstruction of pre-colonial life, tools, culture, and society across the Visayas and Luzon islands." },
+                { id: "edu6", title: "The Conjugal Dictatorship", author: "Primitivo Mijares", price: 750, img: "https://images.unsplash.com/photo-1501139083538-0139583c060f?w=400", date: "1976", summary: "A vital firsthand, insider narrative detailing the political mechanisms and environment of the Martial Law period." },
+                { id: "edu7", title: "A Question of Heroes", author: "Nick Joaquin", price: 480, img: "https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?w=400", date: "1977", summary: "Critical biographical essays dissecting the humanity and true motivations of legendary figures like Rizal, Aguinaldo, and Bonifacio." },
+                { id: "edu9", title: "State and Society in the Philippines", author: "Patricio Abinales", price: 590, img: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=400", date: "2005", summary: "A modern structural examination of how institutions interact with local cultures across the history of the nation." },
+                { id: "edu10", title: "Contracting Colonialism", author: "Vicente Rafael", price: 450, img: "https://images.unsplash.com/photo-1559757175-5700dde675bc?w=400", date: "1988", summary: "An in-depth study highlighting the role of language translation and conversion strategies during early Spanish encounters." }
+            ],
+            'Novels': [
+                { id: "nov1", title: "Noli Me Tangere", author: "Dr. Jose Rizal", price: 420, img: "https://images.unsplash.com/photo-1541963463532-d68292c34b19?w=400", date: "1887", summary: "A masterwork exposing systemic colonial abuses, following Crisostomo Ibarra as he battles friars to bring education to San Diego." },
+                { id: "nov2", title: "El Filibusterismo", author: "Dr. Jose Rizal", price: 450, img: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400", date: "1891", summary: "The dark, thrilling sequel where Ibarra returns disguised as Simoun, the wealthy jeweler plotting a volatile revolution." },
+                { id: "nov4", title: "Banaag at Sikat", author: "Lope K. Santos", price: 320, img: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=400", date: "1906", summary: "The foundational socialist Tagalog novel tackling clash of love, labor movements, and systemic class divides." },
+                { id: "nov5", title: "Dekada '70", author: "Lualhati Bautista", price: 380, img: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=400", date: "1983", summary: "A gripping domestic portrait of a middle-class family navigating political consciousness during the height of Martial Law." },
+                { id: "nov6", title: "Luha ng Buwaya", author: "Amado V. Hernandez", price: 295, img: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=400", date: "1962", summary: "A legendary social realist tale highlighting farming tenants aligning to resist abusive landlords in rural communities." },
+                { id: "nov7", title: "Dusk (Po-on)", author: "F. Sionil Jose", price: 499, img: "https://images.unsplash.com/photo-1614728263952-84ea256f9679?w=400", date: "1984", summary: "The opening epic of the Rosales Saga, tracing an Ilokano family fleeing tyranny during the Spanish-American conflict." },
+                { id: "nov10", title: "Canal de la Reina", author: "Liwayway Arceo", price: 310, img: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400", date: "1972", summary: "A brilliant societal sketch charting social mobility, corruption, and resilience along a polluted city waterway channel." }
+            ],
+            'Story Books': [
+                { id: "sto1", title: "Ang Alamat ng Piña", author: "Traditional Folktale", price: 150, img: "https://images.unsplash.com/photo-1559181567-c3190ca9959b?w=400", date: "Traditional", summary: "The moral-rich cultural fable of Pinang, a lazy girl who grew a hundred eyes to find things she wouldn't look for." },
+                { id: "sto2", title: "Si Pagong at si Matsing", author: "Dr. Jose Rizal (Retold)", price: 165, img: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=400", date: "1889", summary: "The definitive classic fable highlighting the clever Turtle outsmarting the greedy, short-tempered Monkey over a banana plant." },
+                { id: "sto3", title: "Ang Tikbalang Kung Gabi", author: "Virgilio Almario", price: 180, img: "https://images.unsplash.com/photo-1558877385-81a1c7e67d72?w=400", date: "1998", summary: "A beautifully illustrated cultural dive normalizing local folklore figures for young readers with warmth." },
+                { id: "sto4", title: "Alamat ng Ginto", author: "Bontoc Legend", price: 140, img: "https://images.unsplash.com/photo-1525909002-1b05e0c869d8?w=400", date: "Traditional", summary: "An indigenous Cordilleran legend detailing how selflessness transformed a mystical tree into fields of gold ore." },
+                { id: "sto5", title: "Si Pilandok at ang Buwaya", author: "Maranao Folktale", price: 155, img: "https://images.unsplash.com/photo-1550948390-6eb7fa773072?w=400", date: "Traditional", summary: "The legendary Islamic folk rogue Pilandok uses quick wit to trick a river full of dangerous crocodiles." },
+                { id: "sto6", title: "Tuko, The Tenor Wannabe", author: "Nemah Hermosa", price: 195, img: "https://images.unsplash.com/photo-1540573133985-87b6da6d54a9?w=400", date: "2005", summary: "A charming picture story of a loud gecko who dreams of singing classical opera despite his earsplitting natural calls." },
+                { id: "sto8", title: "Bru-ha-ha-ha-ha, Bru-hi-hi-hi-hi", author: "Ma. Corazon Remigio", price: 190, img: "https://images.unsplash.com/photo-1550617931-e17a7b70dce2?w=400", date: "1995", summary: "An award-winning story emphasizing empathy, breaking generational barriers between an energetic girl and an old neighbor." },
+                { id: "sto9", title: "Chenelyn! Chenelyn!", author: "Rene Villanueva", price: 185, img: "https://images.unsplash.com/photo-1546776310-eef45dd6d63c?w=400", date: "1999", summary: "A modern fabled look focusing on work ethic and acknowledging helper dynamics kindly inside households." }
+            ],
+            'Entertainment Books': [
+                { id: "ent2", title: "The Best of Pugad Baboy", author: "Pol Medina Jr.", price: 280, img: "https://images.unsplash.com/photo-1589802829985-817e51171b92?w=400", date: "1993", summary: "A legendary satirical comic compilation tracking the hilarious, body-positive misadventures and politics of an urban neighborhood." },
+                { id: "ent3", title: "Stupid is Forever", author: "Miriam Defensor Santiago", price: 195, img: "https://images.unsplash.com/photo-1541963463532-d68292c34b19?w=400", date: "2014", summary: "A wildly popular compilation of witty pickup lines, political jokes, and sharp humor essays from the legendary late Senator." },
+                { id: "ent4", title: "Alternative Histories", author: "Nick Joaquin", price: 340, img: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=400", date: "1981", summary: "Entertaining, witty creative re-readings of major socio-cultural movements written to captivate conversational thinkers." },
+                { id: "ent5", title: "Ligo na U, Lapit na Me", author: "Eros Atalia", price: 250, img: "https://images.unsplash.com/photo-1531988042231-d39a9cc12a9a?w=400", date: "2009", summary: "A casual, highly entertaining look at contemporary student lifestyle systems, romantic dependencies, and city relationships." },
+                { id: "ent7", title: "ABNKKBSNPLAko?!", author: "Bob Ong", price: 220, img: "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=400", date: "2001", summary: "The nostalgic, side-splitting narrative cataloging school day experiences inside public classrooms during the 80s and 90s." },
+                { id: "ent8", title: "Lumayo Ka Nga Sa Akin", author: "Bob Ong", price: 240, img: "https://images.unsplash.com/photo-1618666012174-83b441c0bc76?w=400", date: "2011", summary: "An incredibly funny screenplay-style satire tearing down formulaic action, horror, and romance clichés in media circles." },
+                { id: "ent9", title: "The Mythology Class", author: "Arnold Arre", price: 450, img: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=400", date: "1999", summary: "An action-packed award-winning graphic novel matching university students against shape-shifting local folklore monsters." },
+                { id: "ent10", title: "Ang Paboritong Libro ni Hudas", author: "Bob Ong", price: 230, img: "https://images.unsplash.com/photo-1587837073080-448bc6a2329b?w=400", date: "2003", summary: "An entertaining, dark-humored collection of personal anecdotes dissecting common moral assumptions with wit." }
+            ],
+            'Gender Studies': [
+                { id: "gen1", title: "Gender Trouble", author: "Judith Butler", price: 620, img: "https://images.unsplash.com/photo-1509021436665-8f07dbf5bf1d?w=400", date: "1990", summary: "A foundational text in queer theory introducing the concept of gender performativity and critiquing traditional frameworks of identity." },
+                { id: "gen2", title: "The Second Sex", author: "Simone de Beauvoir", price: 580, img: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=400", date: "1949", summary: "A foundational masterwork of modern feminism examining Western history's treatment of women as the systemic 'Other'." },
+                { id: "gen3", title: "Feminism is for Everybody", author: "bell hooks", price: 340, img: "https://images.unsplash.com/photo-1495640388908-05fa85288e61?w=400", date: "2000", summary: "An accessible, visionary primer exploring intersectional feminism, equality, and overcoming institutional bias." },
+                { id: "gen4", title: "Philippine Gay Culture", author: "J. Neil Garcia", price: 550, img: "https://images.unsplash.com/photo-1531988042231-d39a9cc12a9a?w=400", date: "1996", summary: "A landmark historical and cultural analysis tracking the growth of queer literature, terminology, and identities in the Philippines." },
+                { id: "gen5", title: "We Should All Be Feminists", author: "Chimamanda Ngozi Adichie", price: 220, img: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400", date: "2014", summary: "A highly persuasive essay offering a nuanced, inclusive 21st-century definition of feminism centered on mutual respect." },
+                { id: "gen6", title: "The Babaylan Files", author: "Fe Mangahas", price: 480, img: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=400", date: "2006", summary: "An illuminating historical exploration detailing the immense power, gender flexibility, and spiritual leadership of pre-colonial women leaders." },
+                { id: "gen7", title: "Whiplash: From Tokyo to Manila", author: "Roma Cruz", price: 390, img: "https://images.unsplash.com/photo-1506880018603-83d5b814b5a6?w=400", date: "2015", summary: "An insightful anthology exploring contemporary gender migration, economic roles, and personal resilience across borders." },
+                { id: "gen8", title: "A History of Women in the Philippines", author: "Maria Agnes Prieto", price: 460, img: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=400", date: "2001", summary: "A structured study outlining how women's structural positions shifted across pre-colonial, Spanish, American, and modern eras." },
+                { id: "gen9", title: "Queer Archipelagos", author: "Michael L. Tan", price: 420, img: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400", date: "2008", summary: "An anthropological look charting grassroots local community defense networks, expressions of diversity, and safety." },
+                { id: "gen10", title: "Sister Outsider", author: "Audre Lorde", price: 380, img: "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=400", date: "1884", summary: "Essential essays and speeches exploring structural intersectionality, utilizing differences as creative forces for progress." }
+            ]
+        };
+
+        let currentCategory = 'Educational';
+        let cartData = {};
+        let purchaseRecords = [];
+
+        function showView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            window.scrollTo(0,0);
+            if(viewId === 'genres') {
+                handleSearch(); 
+            } else if(viewId === 'cart') {
+                renderCart();
+                renderPurchaseHistory();
+            }
+        }
+
+        function switchCategory(cat) {
+            currentCategory = cat;
+            document.getElementById('bookSearch').value = ''; 
+            handleSearch();
+        }
+
+        // ULTRA-RELIABLE GLOBAL SEARCH SYSTEM WITH DYNAMIC PORTAL SCANNING
+        function handleSearch() {
+            const searchInput = document.getElementById('bookSearch');
+            const query = searchInput.value.trim().toLowerCase();
+            const display = document.getElementById('book-display');
+            const badge = document.getElementById('searchBadge');
+            
+            display.innerHTML = ''; 
+
+            // Handle background button indicator states dynamically
+            document.querySelectorAll('[id^="btn-cat-"]').forEach(btn => btn.style.opacity = "0.6");
+            const activeBtn = document.getElementById(`btn-cat-${currentCategory}`);
+            if(activeBtn) activeBtn.style.opacity = "1";
+
+            let booksToRender = [];
+
+            if (query === '') {
+                badge.innerText = `Browsing all books in "${currentCategory}" Portal`;
+                booksToRender = inventory[currentCategory].map(book => ({...book, categoryOrigin: currentCategory}));
+            } else {
+                badge.innerText = `🔍 Global Store Search results for: "${searchInput.value}"`;
+                
+                let exactMatches = [];
+                let fuzzyAlternativeMatches = [];
+
+                Object.keys(inventory).forEach(categoryKey => {
+                    inventory[categoryKey].forEach(book => {
+                        const title = book.title.toLowerCase();
+                        const author = book.author.toLowerCase();
+                        const summary = book.summary.toLowerCase();
+                        const date = book.date.toLowerCase();
+
+                        if (title.includes(query) || author.includes(query) || summary.includes(query) || date.includes(query)) {
+                            exactMatches.push({...book, categoryOrigin: categoryKey});
+                        } 
+                        else {
+                            const queryWords = query.split(/\s+/).filter(w => w.length > 1);
+                            let wordMatchCount = 0;
+                            queryWords.forEach(word => {
+                                if(title.includes(word) || author.includes(word) || summary.includes(word)) {
+                                    wordMatchCount++;
+                                }
+                            });
+                            if(wordMatchCount > 0) {
+                                fuzzyAlternativeMatches.push({...book, categoryOrigin: categoryKey});
+                            }
+                        }
+                    });
+                });
+
+                if(exactMatches.length > 0) {
+                    booksToRender = exactMatches;
+                } else if(fuzzyAlternativeMatches.length > 0) {
+                    badge.innerText = `💡 No direct match for "${searchInput.value}". Showing related recommendations:`;
+                    booksToRender = fuzzyAlternativeMatches;
+                } else {
+                    badge.innerText = `❌ No results found for "${searchInput.value}". Displaying popular bookstore options below instead:`;
+                    Object.keys(inventory).forEach(cat => {
+                        inventory[cat].forEach(b => booksToRender.push({...b, categoryOrigin: cat}));
+                    });
+                    booksToRender.sort(() => 0.5 - Math.random());
+                }
+            }
+
+            // Interface Rendering Module
+            booksToRender.forEach(book => {
+                display.innerHTML += `
+                    <div class="book-card">
+                        <span class="search-tag-indicator">${book.categoryOrigin}</span>
+                        <div>
+                            <img src="${book.img}" class="book-img" alt="${book.title}">
+                            <h3>${book.title}</h3>
+                            <span class="author-name" style="display:block; font-style:italic; margin-bottom:5px;">by ${book.author}</span>
+                        </div>
+                        <div>
+                            <span class="price-tag">₱${book.price.toLocaleString('en-US', {minimumFractionDigits: 2})}</span>
+                            <div class="btn" style="background:var(--accent); color:black;" onclick="viewContent('${escapeHtml(book.title)}', '${escapeHtml(book.author)}', '${book.date}', '${escapeHtml(book.summary)}')">View Summary</div>
+                            <button class="btn" onclick="addToCart('${book.categoryOrigin}', '${book.id}')">Add to Cart</button>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function viewContent(t, a, d, s) {
+            Swal.fire({ title: t, html: `<b>Author:</b> ${a}<br><b>Published/Origin:</b> ${d}<hr>${s}`, confirmButtonColor: '#ff6f61' });
+        }
+
+        function addToCart(category, bookId) {
+            const targetBook = inventory[category].find(b => b.id === bookId);
+            if(!targetBook) return;
+
+            if(cartData[bookId]) {
+                cartData[bookId].quantity += 1;
+            } else {
+                cartData[bookId] = {
+                    title: targetBook.title,
+                    price: targetBook.price,
+                    img: targetBook.img,
+                    quantity: 1
+                };
+            }
+            updateCartBadges();
+            Swal.fire('Added to Bag', `<b>${targetBook.title}</b> has been added.`, 'success');
+        }
+
+        function updateCartBadges() {
+            let totalCount = 0;
+            Object.values(cartData).forEach(item => totalCount += item.quantity);
+            document.getElementById('cart-counter').innerText = totalCount;
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items-container');
+            const totalDisplay = document.getElementById('cart-total-price');
+            container.innerHTML = '';
+            
+            let runningTotal = 0;
+            const items = Object.entries(cartData);
+
+            if(items.length === 0) {
+                container.innerHTML = `<p style="color:#888; text-align:center; padding: 20px;">Your cart is currently empty.</p>`;
+                totalDisplay.innerText = "₱0.00";
+                return;
+            }
+
+            items.forEach(([id, item]) => {
+                const itemCost = item.price * item.quantity;
+                runningTotal += itemCost;
+
+                container.innerHTML += `
+                    <div class="cart-item">
+                        <img src="${item.img}" class="cart-item-img">
+                        <div class="cart-item-details">
+                            <strong style="display:block;">${item.title}</strong>
+                            <span style="color:var(--primary); font-weight:bold;">₱${item.price.toFixed(2)}</span>
+                            <div class="qty-controls">
+                                <button class="qty-btn" onclick="alterQty('${id}', -1)">-</button>
+                                <span>${item.quantity}</span>
+                                <button class="qty-btn" onclick="alterQty('${id}', 1)">+</button>
+                            </div>
+                        </div>
+                        <div style="text-align:right;">
+                            <span style="display:block; font-weight:bold; margin-bottom:5px;">₱${itemCost.toFixed(2)}</span>
+                            <button class="remove-item-btn" onclick="deleteItem('${id}')">Remove</button>
+                        </div>
+                    </div>`;
+            });
+
+            totalDisplay.innerText = `₱${runningTotal.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+        }
+
+        function alterQty(id, change) {
+            if(!cartData[id]) return;
+            cartData[id].quantity += change;
+            if(cartData[id].quantity <= 0) {
+                delete cartData[id];
+            }
+            updateCartBadges();
+            renderCart();
+        }
+
+        function deleteItem(id) {
+            delete cartData[id];
+            updateCartBadges();
+            renderCart();
+        }
+
+        function processCheckout() {
+            const items = Object.values(cartData);
+            if(items.length === 0) {
+                Swal.fire('Hold on!', 'Your cart is empty.', 'warning');
+                return;
+            }
+
+            const name = document.getElementById('shipName').value.trim();
+            const phone = document.getElementById('shipPhone').value.trim();
+            const address = document.getElementById('shipAddress').value.trim();
+            const payment = document.getElementById('shipPayment').value;
+
+            if(!name || !phone || !address) {
+                Swal.fire('Incomplete Details', 'Please write your delivery information.', 'error');
+                return;
+            }
+
+            Swal.fire({
+                title: 'Confirming Order Delivery',
+                text: `Hi ${name}, confirming dispatch using ${payment}. Proceed?`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#4ecdc4',
+                cancelButtonColor: '#ff6f61',
+                confirmButtonText: 'Yes, Place Order!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    let orderTotal = 0;
+                    const itemsPurchasedList = items.map(item => {
+                        const total = item.price * item.quantity;
+                        orderTotal += total;
+                        return {
+                            title: item.title,
+                            qty: item.quantity,
+                            unitPrice: item.price,
+                            totalPrice: total
+                        };
+                    });
+
+                    purchaseRecords.unshift({
+                        id: "RB-" + Math.floor(100000 + Math.random() * 900000),
+                        timestamp: new Date().toLocaleString(),
+                        customer: name,
+                        paymentMethod: payment,
+                        grandTotal: orderTotal,
+                        items: itemsPurchasedList
+                    });
+
+                    Swal.fire(
+                        'Success! Order Manifest Created',
+                        'Reina & Blessel are packing your copies now!',
+                        'success'
+                    );
+
+                    cartData = {};
+                    updateCartBadges();
+                    document.getElementById('shipName').value = '';
+                    document.getElementById('shipPhone').value = '';
+                    document.getElementById('shipAddress').value = '';
+                    
+                    renderCart();
+                    renderPurchaseHistory();
+                }
+            });
+        }
+
+        function renderPurchaseHistory() {
+            const logContainer = document.getElementById('purchase-history-container');
+            if(purchaseRecords.length === 0) {
+                logContainer.innerHTML = `<p style="color:#888; text-align:center; padding: 10px;">No purchases recorded in this session yet.</p>`;
+                return;
+            }
+
+            logContainer.innerHTML = '';
+            purchaseRecords.forEach(record => {
+                let itemsLinesHtml = '';
+                record.items.forEach(item => {
+                    itemsLinesHtml += `
+                        <div class="purchased-item-line">
+                            <span>📖 ${item.title} <b>(x${item.qty})</b></span>
+                            <span>₱${item.totalPrice.toFixed(2)} <small style="color:#aaa; font-weight:normal;">(₱${item.unitPrice.toFixed(2)} ea)</small></span>
+                        </div>`;
+                });
+
+                logContainer.innerHTML += `
+                    <div class="purchased-group">
+                        <div class="purchased-meta">
+                            <span><strong>Receipt ID:</strong> ${record.id}</span>
+                            <span>📅 ${record.timestamp}</span>
+                        </div>
+                        <div>
+                            ${itemsLinesHtml}
+                        </div>
+                        <div style="text-align: right; margin-top: 10px; font-weight: bold; border-top: 1px dashed #e2e8f0; padding-top: 5px; color: var(--primary);">\n                            <span>Total Settlement via ${record.paymentMethod}: ₱${record.grandTotal.toLocaleString('en-US', {minimumFractionDigits: 2})}</span>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function sendMessage() {
+            const name = document.getElementById('custName').value;
+            if(name) {
+                Swal.fire('Message Sent!', `Thanks ${name}! We'll get back to you quickly!`, 'success');
+                document.getElementById('custName').value = '';
+                document.getElementById('custMsg').value = '';
+            } else {
+                Swal.fire('Wait!', 'We need your name to reply!', 'warning');
+            }
+        }
+
+        function sendSuggestion() {
+            const type = document.getElementById('sugType').value;
+            const title = document.getElementById('sugTitle').value.trim();
+            const details = document.getElementById('sugDetails').value.trim();
+
+            if (title && details) {
+                Swal.fire({
+                    title: 'Suggestion Sent!',
+                    html: `Thank you for improving R.B Bookstore!<br><br><b>Category:</b> ${type}<br><b>Topic:</b> ${title}`,
+                    icon: 'success',
+                    confirmButtonColor: '#4ecdc4'
+                });
+                document.getElementById('sugTitle').value = '';
+                document.getElementById('sugDetails').value = '';
+            } else {
+                Swal.fire('Hold on!', 'Please complete both fields before sending your recommendation.', 'warning');
+            }
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+
+        window.onload = () => {
+            handleSearch();
+        };
+    </script>
+</body>
+</html>
